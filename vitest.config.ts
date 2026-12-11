@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import { demoAliases } from "./packages/demo/vite.sw.config.ts";
 
 export default defineConfig({
   test: {
@@ -26,6 +27,18 @@ export default defineConfig({
           root: "packages/cli",
           environment: "node",
           // 同期のテストは git を何度も起動する。全体を並行して実行すると既定の 5 秒を超えることがある
+          testTimeout: 30000,
+          include: ["src/**/*.test.ts"],
+        },
+      },
+      {
+        // Service Worker の build と同じ shim を通す
+        resolve: { alias: demoAliases },
+        test: {
+          name: "demo",
+          root: "packages/demo",
+          environment: "node",
+          // scrypt を JS で計算するテストがある
           testTimeout: 30000,
           include: ["src/**/*.test.ts"],
         },

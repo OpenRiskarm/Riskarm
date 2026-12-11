@@ -4,6 +4,7 @@ import { Navigate, Route } from "react-router";
 import { DomainDetailSkeleton } from "./features/domains/components/domain-detail-skeleton";
 import { lazyPage } from "./lazy-page";
 import { PageSkeleton, SkeletonBlock } from "./shared/components/skeleton";
+import { withoutBasePath } from "./shared/utils/base-path";
 
 const AccountLayout = lazyPage(() =>
   import("./features/account/pages/account-layout").then((m) => m.AccountLayout),
@@ -44,7 +45,7 @@ const domainTabLoaders: Record<string, () => Promise<React.ComponentType>> = {
 const DomainDetailLayout = lazyPage(() => {
   // DomainDetailLayout はドメインを取得するまでタブを描かないので、開いた URL のタブを同時に読み込み始める。
   // 失敗はタブを描くときの読み込み（lazyPage）で画面に示すので、ここでは記録だけ残す
-  const tab = window.location.pathname.split("/")[3] ?? "";
+  const tab = withoutBasePath(window.location.pathname).split("/")[3] ?? "";
   if (Object.hasOwn(domainTabLoaders, tab)) {
     domainTabLoaders[tab]().catch((error: unknown) => {
       console.warn("タブの先読みに失敗しました", error);

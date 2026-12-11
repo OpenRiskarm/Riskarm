@@ -1,0 +1,25 @@
+{
+  "name": "@riskarm/demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --config vite.sw.config.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "readme-images": "node --experimental-strip-types scripts/readme-images.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "buffer": "^6.0.3",
+    "hono": "^4.13.8",
+    "idb-keyval": "^6.3.0",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260918.1",
+    "@types/node": "^26.6.1",
+    "@types/sql.js": "^1.16.1",
+    "vite": "^8.3.0"
+  }
+}

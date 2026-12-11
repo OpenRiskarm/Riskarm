@@ -11,6 +11,8 @@ import { errorBoxClass } from "../../shared/components/styles";
 import { toast } from "../../shared/components/toast";
 import { useDocumentTitle } from "../../shared/hooks/use-document-title";
 import { animateChildren } from "../../shared/utils/animate-children";
+import { DemoNotice, DemoSampleUsers } from "../demo/demo-notice";
+import { IS_DEMO } from "../demo/is-demo";
 import { useAuth } from "./auth-context";
 
 const loginSchema = z.object({
@@ -59,6 +61,8 @@ export const LoginPage: React.FC = () => {
   return (
     <main className="bg-surface flex items-center justify-center min-h-screen p-4">
       <div className="w-full max-w-sm">
+        {/* パスワードを変えてログインできなくなったときも、ここから初期化できる */}
+        {IS_DEMO && <DemoNotice className="mb-6" />}
         <h1 className="text-2xl font-bold text-text-primary text-center mb-6">ログイン</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -102,6 +106,7 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
         </div>
+        {IS_DEMO && <DemoSampleUsers />}
       </div>
     </main>
   );

@@ -9,12 +9,15 @@ import { Toaster } from "sonner";
 import { z } from "zod";
 import { App } from "./app";
 import { AuthProvider } from "./features/auth/auth-context";
+import { startDemoServer } from "./features/demo/demo-server";
+import { IS_DEMO } from "./features/demo/is-demo";
 import { createQueryClient } from "./shared/api/query-client";
 import { TOAST_HOTKEY } from "./shared/components/keyboard-shortcuts";
 import { getToastHost } from "./shared/components/toast-host";
 import { UiProvider } from "./shared/components/ui-provider";
 import { discardLegacyFormDrafts } from "./shared/hooks/use-form-draft";
 import { useTheme } from "./shared/hooks/use-theme";
+import { BASE_PATH } from "./shared/utils/base-path";
 import "./index.css";
 
 // フォームの検証エラーは画面に表示するので、zod の既定の文面を日本語にする
@@ -71,11 +74,21 @@ if (!rootElement) {
   throw new Error("Failed to find the root element");
 }
 
+// デモでは、API を受ける Service Worker がこのページを制御してから描画する
+if (IS_DEMO) {
+  try {
+    await startDemoServer();
+  } catch (error) {
+    rootElement.textContent = error instanceof Error ? error.message : String(error);
+    throw error;
+  }
+}
+
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       {/* 移動を transition で包むと、次の画面を読み込む間も前の画面が残る。押したらすぐ次の画面のスケルトンを出す */}
-      <BrowserRouter useTransitions={false}>
+      <BrowserRouter basename={BASE_PATH} useTransitions={false}>
         <NuqsAdapter>
           <AuthProvider>
             <UiProvider>

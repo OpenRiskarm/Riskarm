@@ -19,6 +19,8 @@ import type React from "react";
 import { useId } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "./features/auth/auth-context";
+import { DemoNotice } from "./features/demo/demo-notice";
+import { IS_DEMO } from "./features/demo/is-demo";
 import { currentNavItem, type NavTarget } from "./layout-nav";
 import { AdminBadge } from "./shared/components/badge";
 import { IconButton } from "./shared/components/button";
@@ -300,6 +302,7 @@ export const Layout: React.FC<LayoutProps> = ({ loading = false }) => {
         縦の flex にして、ページの中の列が画面の高さまで伸びられるようにする（一覧の高さは index.css の data-fill-screen）
       */}
       <main className="flex min-h-dvh w-full min-w-0 flex-1 flex-col px-8 py-6 with-side-panel:pr-152">
+        {IS_DEMO && <DemoNotice className="mb-6" />}
         {loading ? <PageSkeleton /> : <Outlet />}
       </main>
     </div>

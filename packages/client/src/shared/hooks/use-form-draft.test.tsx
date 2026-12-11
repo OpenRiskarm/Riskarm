@@ -533,6 +533,8 @@ describe("useFormDraft", () => {
     const { result, unmount } = setup();
     act(() => result.current.form.setValue("body", "途中", { shouldDirty: true }));
     act(() => clearAllFormDrafts());
+    // 消した後は、画面を離れるときの確認も出さない
+    expect(beforeUnloadPrevented()).toBe(false);
     unmount();
     act(() => vi.advanceTimersByTime(2000));
     expect(storedValues()).toBeNull();

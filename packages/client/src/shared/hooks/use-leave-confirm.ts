@@ -1,6 +1,14 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useConfirm } from "../components/confirm-dialog";
+import { withoutBasePath } from "../utils/base-path";
+
+let confirmsLeaving = true;
+
+/** この後のページの移動では確認を出さない。移動の前に入力が不要になったとき（デモのデータの初期化）に呼ぶ */
+export function leaveWithoutConfirm(): void {
+  confirmsLeaving = false;
+}
 
 /** 保存していない入力を破棄するかの問い。SidePanel の閉じる操作の確認と共通 */
 export const DISCARD_INPUT_TITLE = "保存していない入力を破棄してもよろしいですか？";
@@ -30,7 +38,7 @@ export function useLeaveConfirm(
     if (!active) return;
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
+      if (confirmsLeaving) event.preventDefault();
     };
 
     const onClick = (event: MouseEvent) => {
@@ -48,7 +56,7 @@ export function useLeaveConfirm(
       if (url.pathname === window.location.pathname && url.search === window.location.search) {
         return;
       }
-      const to = `${url.pathname}${url.search}${url.hash}`;
+      const to = `${withoutBasePath(url.pathname)}${url.search}${url.hash}`;
       event.preventDefault();
       event.stopPropagation();
       void confirm({ title, body, confirmLabel: "破棄して移動", danger: true }).then(

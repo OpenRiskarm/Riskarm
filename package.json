@@ -18,7 +18,9 @@
     "lint:fix": "biome lint --write .",
     "check:env": "pnpm --filter @riskarm/server check:env",
     "test:e2e": "pnpm check:env && pnpm build && pnpm --filter @riskarm/server e2e:prepare && playwright test",
-    "test:e2e:ci": "pnpm --filter @riskarm/server e2e:prepare && playwright test"
+    "test:e2e:ci": "pnpm --filter @riskarm/server e2e:prepare && playwright test",
+    "build:demo": "pnpm --filter @riskarm/demo build",
+    "test:e2e:demo": "pnpm build:demo && playwright test --config playwright.demo.config.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",

@@ -4,6 +4,7 @@ import type React from "react";
 import { useContext, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useDisplaySettingsQuery } from "../hooks/use-display-settings";
+import { BASE_PATH, withoutBasePath } from "../utils/base-path";
 import {
   type FindingRefResolver,
   type MarkdownRender,
@@ -50,7 +51,10 @@ const MarkdownWithFindingRefs: React.FC<MarkdownViewerProps & { domainId: number
     return (id) => {
       const option = byId.get(id);
       return (
-        option && { href: `/findings/${id}`, text: findingDisplayTitle(option, notFoundPrefix) }
+        option && {
+          href: `${BASE_PATH}/findings/${id}`,
+          text: findingDisplayTitle(option, notFoundPrefix),
+        }
       );
     };
   }, [options, notFoundPrefix]);
@@ -63,7 +67,7 @@ const MarkdownWithFindingRefs: React.FC<MarkdownViewerProps & { domainId: number
     const href = (event.target as Element).closest("a[data-finding-ref]")?.getAttribute("href");
     if (!href) return;
     event.preventDefault();
-    navigate(href);
+    navigate(withoutBasePath(href));
   };
 
   return <MarkdownHtml {...props} resolveFindingRef={resolveFindingRef} onClick={handleClick} />;

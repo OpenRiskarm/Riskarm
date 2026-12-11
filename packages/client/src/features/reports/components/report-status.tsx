@@ -8,6 +8,7 @@ import { useSearchParams } from "react-router";
 import { ErrorState } from "../../../shared/components/error-state";
 import { ButtonSkeleton, Skeleton } from "../../../shared/components/skeleton";
 import { segmentedControlBoxClasses } from "../../../shared/components/styles";
+import { IS_DEMO } from "../../demo/is-demo";
 import {
   REPORT_LANDSCAPE_SCROLLER_CLASS,
   REPORT_LANDSCAPE_WIDTH,
@@ -27,6 +28,9 @@ type ToolbarItem =
   | string
   | { labels: readonly string[]; selected: (search: URLSearchParams) => number };
 
+/** デモではサーバーで PDF を生成できないので、ReportToolbar はこのボタンを表示しない */
+const PDF_DOWNLOAD = IS_DEMO ? [] : ["PDFダウンロード"];
+
 /**
  * 報告書の画面ごとの読み込み中の表示。back と items は、読み込み後の ReportToolbar の戻るボタンと右の操作の文字を左からの順に持つ。
  * スケルトンを読み込み後と同じ幅にするために使う
@@ -36,13 +40,13 @@ const REPORT_SCREENS = {
     message: "報告書を生成中...",
     landscape: false,
     back: "ドメインの詳細に戻る",
-    items: ["設定", "印刷", "Markdown（zip）", "PDFダウンロード"],
+    items: ["設定", "印刷", "Markdown（zip）", ...PDF_DOWNLOAD],
   },
   finding: {
     message: "Findingの報告書を生成中...",
     landscape: false,
     back: "Findingの詳細に戻る",
-    items: ["印刷", "Markdown（zip）", "PDFダウンロード"],
+    items: ["印刷", "Markdown（zip）", ...PDF_DOWNLOAD],
   },
   vulnerabilities: {
     message: "脆弱性リストを生成中...",
@@ -61,7 +65,7 @@ const REPORT_SCREENS = {
       "印刷",
       "Markdown",
       "CSV",
-      "PDFダウンロード",
+      ...PDF_DOWNLOAD,
     ],
   },
 } satisfies Record<

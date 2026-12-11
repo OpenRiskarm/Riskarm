@@ -2,6 +2,7 @@ import { FileDown, type LucideIcon, Printer, Settings } from "lucide-react";
 import type React from "react";
 import { ActionIcons } from "../../../shared/components/action-icons";
 import { Button, ButtonLink } from "../../../shared/components/button";
+import { IS_DEMO } from "../../demo/is-demo";
 import { type ReportFileSource, useReportFileDownload } from "../use-reports";
 import {
   REPORT_TOOLBAR_CLASS,
@@ -71,16 +72,19 @@ export const ReportToolbar: React.FC<ReportToolbarProps> = ({
           {files.map((file) => (
             <FileDownloadButton key={file.label} {...file} />
           ))}
-          <Button
-            variant="primary"
-            size="sm"
-            icon={FileDown}
-            onClick={() => pdfDownload.mutate()}
-            pending={pdfDownload.isPending}
-            title="サーバーでPDFを生成してダウンロード"
-          >
-            PDFダウンロード
-          </Button>
+          {/* デモではサーバーで PDF を生成できない。印刷の画面から PDF に保存できる */}
+          {!IS_DEMO && (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={FileDown}
+              onClick={() => pdfDownload.mutate()}
+              pending={pdfDownload.isPending}
+              title="サーバーでPDFを生成してダウンロード"
+            >
+              PDFダウンロード
+            </Button>
+          )}
         </div>
       </div>
     </header>

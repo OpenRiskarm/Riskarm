@@ -13,8 +13,10 @@
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
+    // packages/demo/vite.config.ts は client の vite.config.ts を拡張子付きで読む（Vite の設定の読み込みの推奨）
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["e2e", "*.config.ts", "packages/*/*.config.ts"],
+  "include": ["e2e", "e2e-demo", "*.config.ts", "packages/*/*.config.ts", "packages/demo/scripts"],
   "exclude": ["node_modules", "packages/*/dist"]
 }

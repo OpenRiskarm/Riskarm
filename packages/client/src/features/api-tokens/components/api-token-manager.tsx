@@ -36,6 +36,7 @@ import { useLeaveConfirm } from "../../../shared/hooks/use-leave-confirm";
 import { localPage, useLocalListParams } from "../../../shared/hooks/use-list-params";
 import { includesText } from "../../../shared/utils/includes-text";
 import { useAuth } from "../../auth/auth-context";
+import { IS_DEMO } from "../../demo/is-demo";
 import type { ApiTokenOwner } from "../api";
 import {
   useApiTokensQuery,
@@ -92,15 +93,17 @@ const CreatedTokenPanel: React.FC<{
             APIトークン「{token.name}」を作成しました
           </SectionHeading>
           <p id="created-token-note" className="mt-1 text-sm text-warning-text">
-            {owner === "self"
-              ? "このトークンは再表示できません。CLI（riskarm）の設定に登録してから閉じてください。"
-              : "このトークンは再表示できません。ユーザーに渡してから閉じてください。"}
+            {IS_DEMO
+              ? "このトークンは再表示できません。デモのサーバーはこのブラウザの中で動くので、CLI からは接続できません。"
+              : owner === "self"
+                ? "このトークンは再表示できません。CLI（riskarm）の設定に登録してから閉じてください。"
+                : "このトークンは再表示できません。ユーザーに渡してから閉じてください。"}
           </p>
         </div>
         <IconButton icon={ActionIcons.close} label="閉じる" onClick={onClose} />
       </div>
       <CopyableValue label="トークン" value={token.token} />
-      <CopyableValue label="接続先URL" value={window.location.origin} />
+      {!IS_DEMO && <CopyableValue label="接続先URL" value={window.location.origin} />}
     </section>
   );
 };

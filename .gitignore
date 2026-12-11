@@ -31,6 +31,7 @@ Thumbs.db
 # Test artifacts
 test-results/
 playwright-report/
+playwright-report-demo/
 *.tsbuildinfo
 
 # Wrangler local secrets (use .env instead)
