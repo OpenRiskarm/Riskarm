@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # GitHub には PR の元ブランチを制限する機能がないので、必須チェックで代用する。
+  # ジョブに if: を付けると skip が成功扱いになるため、step の中で判定する。
+  # OpenRiskarm/Riskarm ではフォークからの PR を受け付けるので、元ブランチを確かめない。
+  source-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require PR from dev
+        run: |
+          if [ "$BASE_REPO" = "OpenRiskarm/Riskarm" ]; then
+            exit 0
+          fi
+          if [ "$HEAD_REF" != "dev" ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "main への PR は ${BASE_REPO} の dev ブランチからのみ受け付けます（元: ${HEAD_REPO}:${HEAD_REF}）"
+            exit 1
+          fi
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec biome check .
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # vitest.config.ts の projects の name
+        project: [client, server, shared, cli]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm vitest run --project ${{ matrix.project }}
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      # シークレットは CI Secrets から .env を生成して渡す。
+      # 未設定のリポジトリでも CI が動くよう、テスト専用のフォールバック値を用意する。
+      - name: Create .env
+        run: |
+          {
+            echo "JWT_SECRET=${JWT_SECRET:-ci-only-jwt-secret-000000000000000000000000}"
+            echo "ATTACHMENT_SIGNING_KEY=${ATTACHMENT_SIGNING_KEY:-ci-only-attachment-key-00000000000000000000}"
+          } > packages/server/.env
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          ATTACHMENT_SIGNING_KEY: ${{ secrets.ATTACHMENT_SIGNING_KEY }}
+
+      - run: pnpm build
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm test:e2e:ci
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -1,0 +1,134 @@
+# Cloudflare Workers の設定のひな形。wrangler.toml にコピーして使う。
+#   cp wrangler.toml.example wrangler.toml
+# ローカルの開発とテストでは、このファイルを書き換える必要はない（シークレットは .env.example から作る .env に置く）。
+# Cloudflare の D1 と R2 を使う場合は、[env.*] の <...> をすべて自分のアカウントの値に置き換える。
+# --env を付けずに実行した wrangler deploy や wrangler secret put が本番の Worker に当たらないよう、本番と別の名前にする
+name = "riskarm-local"
+main = "src/index.ts"
+# @cloudflare/playwright 1.3 系は 2026-03-17 以降の挙動（node:fs、WebSocket の binaryType）が前提
+compatibility_date = "2026-09-18"
+compatibility_flags = ["nodejs_compat"]
+# Dashboard で設定した APP_BASE_URL などの変数を、デプロイで消さない（トップレベルにだけ書ける。全環境に効く）
+keep_vars = true
+
+# 環境は 3 つ。wrangler は vars / d1_databases / r2_buckets / browser / assets を
+# 名前付き環境へ継承しないため、各環境で明示的に再定義する。
+#
+#   トップレベル   : ローカル用（pnpm dev / pnpm test / pnpm test:e2e）。D1/R2 は miniflare で再現する。
+#                    BROWSER は wrangler dev がローカルの Chromium で動かす。
+#                    PDF は APP_BASE_URL の画面を描画するので、wrangler dev のポートと揃える
+#                    （pnpm test:e2e は playwright.config.ts が --var で渡す）。
+#   env.dev        : pnpm dev:remote と pnpm --filter @riskarm/server db:migrate:dev で使う。
+#                    ローカルの Worker から Cloudflare の D1/R2/Browser Rendering（remote = true）を使う。
+#                    Browser Rendering は localhost を開けないので、PDF は APP_BASE_URL の画面を描画する。
+#                    値は .env.dev.local に置く。
+#   env.production : 本番。pnpm --filter @riskarm/server deploy:production でデプロイする。
+#                    previews は wrangler preview --env production で作るプレビュー用の設定。
+#
+# D1 と R2 は次のコマンドで作り、表示された database_id と作ったバケット名をこのファイルに書く。
+# database_name は package.json の db:migrate:* などのスクリプトが使うので、変えない。
+#   pnpm exec wrangler d1 create riskarm-d1
+#   pnpm exec wrangler d1 create riskarm-d1-dev
+#   pnpm exec wrangler r2 bucket create <本番のバケット名>
+#   pnpm exec wrangler r2 bucket create <プレビューと dev のバケット名>
+#
+# シークレット (JWT_SECRET / ATTACHMENT_SIGNING_KEY) と APP_BASE_URL はここに書かない。
+#   ローカル : .env （.env.example をコピーして作成、gitignore 済み）
+#   本番     : シークレットは pnpm exec wrangler secret put <NAME> --env production、
+#              APP_BASE_URL は Dashboard で Worker の変数（Variables and Secrets の Text）として設定する
+#   pnpm dev:remote : .env.dev.local（--env dev のときに .env より優先して読まれる。gitignore 済み）
+# [vars] に同名の値を置くと、デプロイ時に Dashboard の変数やシークレットを上書きしてしまうため書かない。
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "riskarm-d1-local"
+database_id = "local-riskarm-d1"
+migrations_dir = "src/db/migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "riskarm-attachments-local"
+
+[browser]
+binding = "BROWSER"
+
+# --- dev -------------------------------------------------------------------
+
+[env.dev]
+# --env dev で deploy しても本番の Worker を上書きしないよう、別の名前にする
+name = "riskarm-dev"
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "riskarm-d1-dev"
+database_id = "<DEV_D1_DATABASE_ID>"
+migrations_dir = "src/db/migrations"
+remote = true
+
+[[env.dev.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "<DEV_R2_BUCKET_NAME>"
+remote = true
+
+[env.dev.browser]
+binding = "BROWSER"
+remote = true
+
+[env.dev.assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# --- production ------------------------------------------------------------
+
+[env.production]
+# 未指定だと wrangler は "riskarm-production" という名前でデプロイする
+name = "riskarm"
+workers_dev = true
+# プレビューの URL を有効にする。本番のバージョンごとの URL（本番の D1/R2 を使う）も公開される
+preview_urls = true
+
+# Workers Logs にログを保存し、エラーの後から Dashboard や API で検索できるようにする。
+# Dashboard で有効にしても、ここに書かないとデプロイで設定が戻る場合があるため明示する
+[env.production.observability]
+enabled = true
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "riskarm-d1"
+database_id = "<PRODUCTION_D1_DATABASE_ID>"
+migrations_dir = "src/db/migrations"
+
+[[env.production.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "<PRODUCTION_R2_BUCKET_NAME>"
+
+[env.production.browser]
+binding = "BROWSER"
+
+[env.production.assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# --- previews（wrangler preview --env production） ---------------------------
+# プレビューは本番の vars とバインディングを継承しないので、プレビューで使う D1/R2 をここで指定する。
+# プレビューのシークレットと APP_BASE_URL は
+# pnpm exec wrangler preview base-config secret put <NAME> --env production で設定する。
+
+[[env.production.previews.d1_databases]]
+binding = "DB"
+database_name = "riskarm-d1-dev"
+database_id = "<DEV_D1_DATABASE_ID>"
+
+[[env.production.previews.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "<DEV_R2_BUCKET_NAME>"
+
+[env.production.previews.browser]
+binding = "BROWSER"

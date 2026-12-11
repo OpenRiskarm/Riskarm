@@ -1,0 +1,3 @@
+# Worker を通る応答には packages/server/src/app.ts で同じ値を付ける
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive

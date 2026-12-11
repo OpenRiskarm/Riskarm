@@ -1,0 +1,2 @@
+ALTER TABLE `endpoints` ADD `assignee_user_id` integer REFERENCES users(id) ON DELETE set null;--> statement-breakpoint
+CREATE INDEX `endpoints_assignee_user_id_idx` ON `endpoints` (`assignee_user_id`) WHERE "endpoints"."assignee_user_id" IS NOT NULL;

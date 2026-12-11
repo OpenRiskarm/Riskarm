@@ -1,0 +1,766 @@
+.report-sheet {
+  --report-ink: #2b2b2b;
+  --report-secondary: #616161;
+  --report-brand: #ffd43b;
+  --report-soft: #f5f5f5;
+  --report-border: #929292;
+  --report-border-width: 0.8pt;
+  --report-border-inner-width: 0.5pt;
+  --report-inline-code-padding-x: 3pt;
+  --report-border-subtle: #bdbdbd;
+  --report-critical: #f44336;
+  --report-critical-text: #d92d20;
+  --report-high: #f08c00;
+  --report-medium: #ffd43b;
+  --report-low: #4b8df8;
+  --report-other: #9ca3af;
+  --report-on-risk: #202020;
+  color: var(--report-ink);
+  background: #fff;
+  font-family: "RiskArm Report", sans-serif;
+  font-size: 13pt;
+  font-weight: 400;
+  line-height: 22pt;
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+.report-sheet *,
+.report-sheet *::before,
+.report-sheet *::after {
+  box-sizing: border-box;
+}
+.report-sheet :is(code, pre, kbd, samp) {
+  font-family: "RiskArm Mono", "RiskArm Report", monospace;
+  font-size: 12pt;
+  line-height: 19.5pt;
+}
+.report-paper {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 24pt 19mm 54pt;
+  margin: 24pt auto;
+  box-shadow: 0 8pt 24pt #0002;
+}
+.report-landscape {
+  width: 297mm;
+  min-height: 210mm;
+  margin: 0;
+}
+.report-page-frame {
+  /* Reserve the outer stroke inside Chromium's print clip for every framed block. */
+  width: calc(100% - 2 * var(--report-border-width));
+  margin-inline: var(--report-border-width);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.report-page-frame > :where(thead, tbody) > :where(tr) > :where(td) {
+  padding: 0;
+  border: 0;
+}
+.report-page-frame > thead {
+  display: table-header-group;
+  break-inside: avoid;
+}
+.report-page-frame > :where(thead) > :where(tr) > :where(td) {
+  height: 66pt;
+}
+.report-page-header {
+  height: 66pt;
+  font-size: 11.5pt;
+  line-height: 18.5pt;
+  font-weight: 400;
+  text-align: left;
+}
+.report-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 43pt;
+  border-bottom: var(--report-border-inner-width) solid var(--report-border-subtle);
+}
+.report-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8pt;
+  font-size: 13pt;
+  line-height: 20pt;
+  font-weight: 700;
+}
+.report-wordmark::before {
+  content: "";
+  display: inline-block;
+  width: 5pt;
+  height: 16pt;
+  background: var(--report-brand);
+}
+.report-header-context {
+  max-width: 70%;
+  text-align: right;
+}
+.report-custom-header-band {
+  width: 100%;
+  aspect-ratio: 1131 / 95;
+  max-height: 38pt;
+}
+.report-custom-header .report-header-row {
+  display: block;
+  height: 66pt;
+  border: 0;
+}
+.report-custom-header .report-header-context {
+  display: block;
+  max-width: none;
+  margin-top: 2pt;
+  border-top: var(--report-border-inner-width) solid var(--report-border-subtle);
+  font-size: 11.5pt;
+  line-height: 18.5pt;
+}
+.report-chapter-heading {
+  font-size: 26pt;
+  line-height: 38pt;
+  font-weight: 500;
+  margin: 0 0 20pt;
+  break-after: avoid;
+}
+.report-finding-title {
+  font-size: 22pt;
+  line-height: 33pt;
+  font-weight: 700;
+  margin: 0 0 18pt;
+  break-after: avoid;
+}
+.report-eyebrow {
+  font-size: 12pt;
+  line-height: 19.5pt;
+  font-weight: 500;
+  margin-bottom: 10pt;
+}
+.report-section {
+  margin-top: 18pt;
+  scroll-margin-top: 64px;
+}
+.report-section-heading {
+  color: var(--report-ink);
+  font-size: 16pt;
+  line-height: 25pt;
+  font-weight: 500;
+  margin: 0 0 9pt;
+  break-after: avoid;
+}
+.report-body {
+  font-size: 13pt;
+  line-height: 22pt;
+  font-weight: 400;
+}
+.report-body :is(ol, ul) {
+  list-style: revert;
+  padding-left: 24pt;
+  margin: 0;
+}
+.report-body li + li {
+  margin-top: 6pt;
+}
+.report-markdown :is(p, pre, table, ul, ol, blockquote, figure) {
+  margin-block: 0 8pt;
+}
+.report-markdown > :last-child {
+  margin-bottom: 0;
+}
+.report-markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--report-ink);
+  font-size: 13pt;
+  line-height: 22pt;
+  font-weight: 700;
+  margin: 12pt 0 6pt;
+  break-after: avoid;
+}
+.report-markdown :not(pre) > code {
+  background: var(--report-soft);
+  border: var(--report-border-inner-width) solid var(--report-border-subtle);
+  padding: 1pt var(--report-inline-code-padding-x);
+  white-space: break-spaces;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/*
+ * 行末で折り返したコードの右の余白と枠は、行の幅の計算に入らず本文の右端からはみ出すので、その分だけ行を短くする。
+ * リンクや強調の中のコードも同じ行に並ぶので対象にする。段落やリストの中のコードは、その段落や項目で扱う
+ */
+.report-markdown
+:is(p, li, h1, h2, h3, h4, h5, h6):has(
+  > code,
+  > :not(p, ul, ol, li, pre, blockquote, table, figure, div) code
+) {
+  padding-inline-end: calc(var(--report-inline-code-padding-x) + var(--report-border-inner-width));
+}
+.report-markdown pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: var(--report-border-inner-width) solid var(--report-border-subtle);
+  padding: 12pt 16pt;
+  background: var(--report-soft);
+}
+.report-markdown pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--report-ink);
+  white-space: inherit;
+}
+/* 色は highlight.js の a11y-light に合わせる。題名と節は index.css と同じく 4.5:1 に届く色にする */
+::highlight(report-code-comment) {
+  color: #696969;
+}
+::highlight(report-code-variable) {
+  color: #d91e18;
+}
+::highlight(report-code-number) {
+  color: #aa5d00;
+}
+::highlight(report-code-string) {
+  color: #008000;
+}
+::highlight(report-code-title) {
+  color: #00698f;
+}
+::highlight(report-code-keyword) {
+  color: #7928a1;
+}
+.report-markdown img {
+  display: block;
+  max-width: 100%;
+  max-height: 170mm;
+  object-fit: contain;
+  break-inside: avoid;
+}
+/* 幅を画像とキャプションの広い方に合わせ、画像とキャプションを中央に揃える */
+.report-markdown figure {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: 0;
+  break-inside: avoid;
+}
+.report-markdown figure img {
+  margin-inline: auto;
+}
+.report-markdown figcaption {
+  margin-top: 4pt;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.report-sheet a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3pt;
+}
+.report-sheet a:focus-visible {
+  outline: 2pt solid var(--report-ink);
+  outline-offset: 3pt;
+}
+.report-sheet p {
+  orphans: 2;
+  widows: 2;
+}
+.report-table,
+.report-markdown table {
+  width: 100%;
+  outline: var(--report-border-width) solid var(--report-border);
+  outline-offset: calc(-1 * var(--report-border-width));
+  border: var(--report-border-width) solid var(--report-border);
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12pt;
+  line-height: 19.5pt;
+  margin-block: 0 12pt;
+}
+.report-table :is(th, td),
+.report-markdown :is(th, td) {
+  border: var(--report-border-inner-width) solid var(--report-border-subtle);
+  padding: 8pt;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.report-table :is(th, td):first-child,
+.report-markdown :is(th, td):first-child {
+  padding-left: 16pt;
+}
+.report-table :is(th, td):last-child,
+.report-markdown :is(th, td):last-child {
+  padding-right: 16pt;
+}
+.report-table thead th,
+.report-markdown thead th {
+  background: var(--report-soft);
+  font-weight: 500;
+  border-bottom: var(--report-border-width) solid var(--report-border);
+}
+.report-table thead,
+.report-markdown thead {
+  break-inside: avoid;
+}
+.report-table tr,
+.report-markdown tr {
+  break-inside: avoid;
+}
+.report-table.report-target-table th {
+  width: 25%;
+  text-align: center;
+  background: var(--report-soft);
+  font-weight: 500;
+}
+.report-summary-title {
+  margin-top: 18pt;
+  color: var(--report-secondary);
+  font-size: 11.5pt;
+  line-height: 18.5pt;
+}
+.report-risk-critical {
+  --report-risk-band: var(--report-critical);
+  --report-risk-text: var(--report-critical-text);
+  --report-risk-fill: var(--report-critical-text);
+  --report-risk-label: #fff;
+}
+.report-risk-high {
+  --report-risk-band: var(--report-high);
+  --report-risk-text: var(--report-ink);
+}
+.report-risk-medium {
+  --report-risk-band: var(--report-medium);
+  --report-risk-text: var(--report-ink);
+}
+.report-risk-low {
+  --report-risk-band: var(--report-low);
+  --report-risk-text: var(--report-ink);
+}
+.report-risk-other {
+  --report-risk-band: var(--report-other);
+  --report-risk-text: var(--report-secondary);
+}
+.report-risk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 19.5pt;
+  line-height: 19.5pt;
+  padding-inline: 4pt;
+  font-weight: 700;
+  color: var(--report-risk-label, var(--report-on-risk));
+  background: var(--report-risk-fill, var(--report-risk-band));
+  white-space: nowrap;
+}
+.report-assessment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: var(--report-border-width) solid var(--report-border);
+  height: 136pt;
+  margin-bottom: 24pt;
+  break-inside: avoid;
+  font-size: 12pt;
+  line-height: 19.5pt;
+  position: relative;
+}
+.report-assessment::before {
+  content: "";
+  position: absolute;
+  top: 1pt;
+  bottom: 1pt;
+  left: 1pt;
+  width: 5pt;
+  background: var(--report-risk-band);
+}
+.report-assessment-primary,
+.report-assessment-metrics {
+  height: 96pt;
+}
+.report-assessment-primary {
+  text-align: center;
+  padding: 12pt 16pt;
+  border-right: var(--report-border-inner-width) solid var(--report-border-subtle);
+  display: grid;
+  grid-template-rows: 20pt 1fr;
+  row-gap: 8pt;
+}
+.report-assessment-label {
+  color: var(--report-secondary);
+  font-size: 12pt;
+  line-height: 20pt;
+  font-weight: 500;
+  text-align: center;
+}
+.report-assessment-value {
+  font-size: 32pt;
+  line-height: 40pt;
+  font-weight: 700;
+  color: var(--report-risk-text);
+  align-self: center;
+}
+.report-assessment-metrics {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.report-assessment-metric {
+  padding: 12pt 8pt;
+  display: grid;
+  grid-template-rows: 20pt 1fr;
+  row-gap: 8pt;
+  text-align: center;
+}
+.report-assessment-metric + .report-assessment-metric {
+  border-left: var(--report-border-inner-width) solid var(--report-border-subtle);
+}
+.report-assessment-metric strong {
+  font-size: 24pt;
+  line-height: 40pt;
+  align-self: center;
+}
+.report-assessment-response,
+.report-assessment-footer {
+  height: 40pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4pt 8pt;
+  border-top: var(--report-border-inner-width) solid var(--report-border-subtle);
+  text-align: center;
+}
+.report-assessment-response {
+  color: var(--report-risk-text);
+  font-size: 13pt;
+  font-weight: 700;
+  border-right: var(--report-border-inner-width) solid var(--report-border-subtle);
+}
+.report-assessment-footer {
+  font-size: 12pt;
+  color: var(--report-secondary);
+}
+.report-page-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4pt;
+}
+.report-page-number {
+  display: inline-block;
+  min-width: 5.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.report-assessment-footer .report-page-link {
+  color: var(--report-ink);
+}
+.report-index-table {
+  table-layout: fixed;
+}
+.report-index-table :is(th, td).report-index-number {
+  width: 56pt;
+  text-align: left;
+  padding: 8pt 8pt 8pt 16pt;
+}
+.report-index-table .report-index-risk {
+  width: 60pt;
+  text-align: center;
+  padding: 8pt;
+}
+.report-index-table .report-index-page {
+  width: 64pt;
+  text-align: left;
+  padding: 8pt 16pt 8pt 8pt;
+}
+.report-index-table .report-index-title {
+  font-size: 13pt;
+  line-height: 22pt;
+  font-weight: 700;
+}
+.report-index-table td {
+  padding-top: 12pt;
+  padding-bottom: 12pt;
+}
+.report-index-table a {
+  text-decoration: none;
+}
+.report-index-table a:hover {
+  text-decoration: underline;
+}
+.report-index-table .report-index-metrics {
+  display: block;
+  font-weight: 400;
+  color: var(--report-secondary);
+  font-size: 12pt;
+  line-height: 19.5pt;
+  margin-top: 6pt;
+}
+.report-index-table .report-page-number {
+  min-width: 0;
+}
+/* 番号が決まらない画面とブラウザの印刷では、一覧でもほかのリンクと同じ下線とアイコンでリンクと分かるようにする */
+.report-index-table a[data-report-page-pending] {
+  text-decoration: underline;
+}
+.report-page-link[data-report-page-pending] .report-page-number {
+  order: -1;
+  min-width: 0;
+}
+.report-page-link-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+}
+.report-index-table .report-page-link-icon {
+  margin-right: 3pt;
+}
+.report-matrix {
+  text-align: center;
+  margin-bottom: 0;
+}
+.report-matrix-axis-column {
+  width: 64pt;
+}
+.report-matrix-value-column {
+  width: 32pt;
+}
+.report-table.report-matrix :is(th, td) {
+  padding: 0 8pt;
+  height: 36pt;
+  text-align: center;
+}
+.report-table.report-matrix thead th {
+  height: 32pt;
+}
+.report-table.report-matrix tbody th {
+  background: var(--report-soft);
+  font-weight: 500;
+}
+.report-matrix .report-risk {
+  font-size: 11.5pt;
+}
+.report-criteria-table th:first-child {
+  width: 25%;
+}
+.report-criteria-table td:first-child,
+.report-index-table td.report-index-risk {
+  text-align: center;
+  padding-inline: 8pt;
+}
+.report-record {
+  border: var(--report-border-width) solid var(--report-border);
+  padding: 12pt 16pt;
+  font-size: 12pt;
+  line-height: 19.5pt;
+  margin: 0 0 12pt;
+}
+.report-record {
+  break-inside: avoid;
+}
+.report-record dt {
+  color: var(--report-secondary);
+  font-size: 11.5pt;
+  line-height: 18.5pt;
+  font-weight: 500;
+  margin-bottom: 2pt;
+  break-after: avoid;
+}
+.report-record dd {
+  margin: 0 0 8pt;
+}
+.report-record dd:last-child {
+  margin-bottom: 0;
+}
+.report-record-method {
+  display: inline-block;
+  font-weight: 700;
+  margin-bottom: 4pt;
+}
+.report-record-url {
+  font-size: 12pt;
+  line-height: 19.5pt;
+  margin-bottom: 8pt;
+}
+.report-record-fields {
+  display: grid;
+  row-gap: 8pt;
+}
+.report-appendix .report-section + .report-section {
+  margin-top: 24pt;
+}
+.report-appendix .report-section:first-of-type {
+  margin-top: 0;
+}
+.report-flow ol + .report-table {
+  margin-top: 12pt;
+}
+.report-table :is(th, td).report-count {
+  text-align: center;
+  width: 64pt;
+  padding: 8pt;
+  font-variant-numeric: tabular-nums;
+}
+.report-status-column {
+  width: 85pt;
+}
+.report-table .report-result-vulnerable {
+  color: var(--report-critical-text);
+  font-weight: 700;
+}
+.report-table .report-result-suspicious {
+  color: var(--report-ink);
+  font-weight: 700;
+}
+.report-authz-table {
+  table-layout: fixed;
+}
+.report-table.report-authz-table thead th {
+  text-align: center;
+}
+.report-authz-table td {
+  text-align: center;
+}
+.report-authz-table thead th:first-child {
+  width: 38%;
+}
+.report-table .report-authz-mismatch {
+  font-weight: 700;
+  color: var(--report-critical-text);
+}
+.report-cover {
+  width: 210mm;
+  height: 297mm;
+  margin: 24pt auto;
+  padding: 90pt 19mm 54pt;
+  box-shadow: 0 8pt 24pt #0002;
+  display: flex;
+  flex-direction: column;
+}
+.report-cover-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: var(--report-border-inner-width) solid var(--report-border-subtle);
+  padding-bottom: 16pt;
+}
+.report-cover-header .report-wordmark {
+  font-size: 17pt;
+}
+.report-cover-kicker {
+  font-size: 11.5pt;
+  line-height: 18.5pt;
+  font-family: "RiskArm Mono", monospace;
+}
+.report-cover-main {
+  margin-top: 64pt;
+}
+.report-cover-title {
+  font-size: 38pt;
+  line-height: 53pt;
+  font-weight: 700;
+  margin: 24pt 0;
+  /* 文節の切れ目で折り返し、各行の長さを揃える */
+  word-break: auto-phrase;
+  text-wrap: balance;
+  /* 紙面の anywhere を継承すると、1 行より長い値が英単語の途中でも切れる */
+  overflow-wrap: break-word;
+}
+/* 差し込んだ値は 1 行に収まる限り途中で改行しない。anywhere にすると、1 行より長い値が幅に合わせて折り返す */
+.report-cover-title-value {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+.report-cover-accent {
+  width: 80pt;
+  height: 4pt;
+  background: var(--report-brand);
+  margin-bottom: 32pt;
+}
+.report-cover-target {
+  font-size: 19pt;
+  line-height: 30pt;
+  font-weight: 500;
+}
+.report-cover-meta {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24pt;
+  padding-bottom: 24pt;
+}
+.report-cover-meta dt,
+.report-cover-author dt {
+  color: var(--report-secondary);
+  font-size: 12pt;
+  line-height: 19.5pt;
+  margin-bottom: 8pt;
+}
+.report-cover-author {
+  padding-top: 16pt;
+  border-top: var(--report-border-inner-width) solid var(--report-border-subtle);
+}
+.report-form-preview {
+  width: 172mm;
+  padding: 16pt;
+  zoom: 0.8;
+}
+
+.report-markdown :is(th, td)[align="center"] {
+  text-align: center;
+}
+.report-markdown :is(th, td)[align="right"] {
+  text-align: right;
+}
+.report-markdown :is(th, td)[align="left"] {
+  text-align: left;
+}
+
+.report-scope-table col:nth-child(1) {
+  width: 80pt;
+}
+.report-scope-table col:nth-child(3),
+.report-scope-table col:nth-child(4) {
+  width: 60pt;
+}
+.report-scope-table col:nth-child(5) {
+  width: 52pt;
+}
+.report-scope-table col:nth-child(6) {
+  width: 68pt;
+}
+.report-scope-table col:nth-child(7) {
+  width: 76pt;
+}
+.report-scope-table :is(th, td).report-count {
+  width: auto;
+}
+.report-table.report-scope-table tbody th {
+  font-family: "RiskArm Mono", "RiskArm Report", monospace;
+}
+.report-results-table col:nth-child(1) {
+  width: 62%;
+}
+.report-results-table col:nth-child(2) {
+  width: 14%;
+}
+.report-results-table col:nth-child(3) {
+  width: 24%;
+}
+.report-results-table .report-endpoint-heading {
+  background: var(--report-soft);
+  font-weight: 500;
+  break-after: avoid;
+}
+
+.report-method-column {
+  font-family: "RiskArm Mono", "RiskArm Report", monospace;
+  font-weight: 700;
+}
+/* 脆弱性リストの行は概要と再現手順で長くなるので、ページの下に空白を残さず途中で分ける。
+   分けたセルの下の余白だけが次のページへ送られると、罫線の切れ端がページの上端に描かれるので、
+   余白と罫線をページごとに付ける */
+.report-vulnerability-list .report-table tr {
+  break-inside: auto;
+}
+.report-vulnerability-list .report-table td {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

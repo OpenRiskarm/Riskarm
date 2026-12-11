@@ -1,0 +1,35 @@
+@font-face {
+  font-family: "RiskArm Report";
+  src: url("../fonts/NotoSansJP-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RiskArm Report";
+  src: url("../fonts/NotoSansJP-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "RiskArm Report";
+  src: url("../fonts/NotoSansJP-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "RiskArm Mono";
+  src: url("../fonts/DejaVuSansMono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "RiskArm Mono";
+  src: url("../fonts/DejaVuSansMono-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}

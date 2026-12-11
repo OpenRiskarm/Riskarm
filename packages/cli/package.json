@@ -1,0 +1,23 @@
+{
+  "name": "@riskarm/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "riskarm": "./dist/cli.mjs"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260918.1",
+    "@riskarm/server": "workspace:*",
+    "@riskarm/shared": "workspace:*",
+    "@types/node": "^26.6.1",
+    "tsdown": "0.23.0",
+    "vitest": "^5.0.1",
+    "yaml": "2.9.1",
+    "zod": "^4.6.5"
+  }
+}

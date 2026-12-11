@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `session_ttl_days` integer DEFAULT 7 NOT NULL;

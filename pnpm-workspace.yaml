@@ -1,0 +1,19 @@
+packages:
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - "@biomejs/biome"
+  - better-sqlite3
+  - esbuild
+  - workerd
+
+# drizzle-kit は利用側の drizzle-orm を require するが peer 宣言が無く、
+# 直接依存が巻き上げられない pnpm では解決できない
+packageExtensions:
+  drizzle-kit:
+    peerDependencies:
+      drizzle-orm: "*"
+
+# drizzle 0.45 の D1 batch は、値を埋め込んだ db.run(sql`...`) などの文で stmt が無く失敗するため、client.prepare で作る
+patchedDependencies:
+  drizzle-orm@0.45.2: patches/drizzle-orm@0.45.2.patch

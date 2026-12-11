@@ -1,0 +1,46 @@
+{
+  "name": "@riskarm/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:remote": "wrangler dev --env dev",
+    "types:worker": "wrangler types",
+    "check:env": "tsx scripts/check-env.ts",
+    "deploy:production": "wrangler deploy --env production",
+    "db:migrate:dev": "wrangler d1 migrations apply riskarm-d1-dev --env dev --remote",
+    "db:migrate:production": "wrangler d1 migrations apply riskarm-d1 --env production --remote",
+    "db:seed:production": "tsx scripts/seed.ts --out seed.production.remote.sql --admin-only && wrangler d1 execute riskarm-d1 --env production --remote --file=seed.production.remote.sql",
+    "db:generate": "drizzle-kit generate",
+    "db:reset:local": "node -e \"require('fs').rmSync('.wrangler/state/v3',{recursive:true,force:true,maxRetries:5,retryDelay:300})\"",
+    "db:migrate:local": "node -e \"process.env.CI='1';require('child_process').execSync('wrangler d1 migrations apply riskarm-d1-local --local',{stdio:'inherit'})\"",
+    "db:seed:local": "wrangler d1 execute riskarm-d1-local --local --file=seed.sql",
+    "e2e:prepare": "pnpm db:reset:local && pnpm db:migrate:local && pnpm db:seed:local",
+    "seed:sql": "tsx scripts/seed.ts",
+    "measure:d1": "tsx scripts/measure-d1-usage.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cloudflare/playwright": "^1.3.6",
+    "@hono/zod-validator": "^0.9.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "@phc/format": "^1.0.0",
+    "@riskarm/shared": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.13.8",
+    "pdf-lib": "1.17.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260918.1",
+    "@lezer/markdown": "^1.7.2",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.1",
+    "@types/phc__format": "^1.0.1",
+    "better-sqlite3": "^13.0.3",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.23.13",
+    "wrangler": "^4.135.0"
+  }
+}

@@ -1,0 +1,21 @@
+name: Setup
+description: pnpm と Node を用意して依存関係をインストールし、wrangler.toml がなければ example から作る
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+
+    - run: |
+        if [ ! -f packages/server/wrangler.toml ]; then
+          cp packages/server/wrangler.toml.example packages/server/wrangler.toml
+        fi
+      shell: bash

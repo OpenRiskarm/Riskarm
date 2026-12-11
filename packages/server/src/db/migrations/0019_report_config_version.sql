@@ -1,0 +1,1 @@
+ALTER TABLE `domains` ADD `report_config_version` integer DEFAULT 1 NOT NULL;

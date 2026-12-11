@@ -1,0 +1,9 @@
+{
+  // テストは server の createTestApp を通して本物のルートを使うので、server と同じ型を読む
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "node", "vitest/globals"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}

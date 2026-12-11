@@ -1,0 +1,53 @@
+{
+  "info": {
+    "_postman_id": "0f1e2d3c-0000-4000-8000-000000000000",
+    "name": "Sample",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "利用者詳細",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/:userId?verbose=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", ":userId"],
+              "query": [{ "key": "verbose", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "Nested",
+          "item": [
+            {
+              "name": "投稿作成",
+              "request": {
+                "method": "POST",
+                "url": "{{tenant}}/posts/{{postId}}/comments",
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [{ "key": "body" }, { "key": "draft", "disabled": true }]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "HEAD",
+        "url": { "protocol": "https", "host": ["status", "example", "com"], "path": ["health"] }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "https://{{host}}/v2" },
+    { "key": "host", "value": "api.example.com" }
+  ]
+}

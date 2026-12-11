@@ -1,0 +1,23 @@
+{
+  "name": "@riskarm/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@lezer/common": "^1.5.2",
+    "@lezer/markdown": "^1.7.2",
+    "entities": "^8.1.0",
+    "marked": "^18.0.13",
+    "zod": "^4.6.5"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

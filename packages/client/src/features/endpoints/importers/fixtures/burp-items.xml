@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [
+<!ELEMENT items (item*)>
+<!ATTLIST items burpVersion CDATA "">
+]>
+<items burpVersion="2024.1" exportTime="Mon Jan 01 00:00:00 JST 2026">
+  <item>
+    <url><![CDATA[https://shop.example.com:8443/shop/orders/550e8400-e29b-41d4-a716-446655440000?expand=items]]></url>
+    <host ip="192.0.2.1">shop.example.com</host>
+    <port>8443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/shop/orders/550e8400-e29b-41d4-a716-446655440000?expand=items]]></path>
+    <request base64="true"><![CDATA[R0VUIC9zaG9wL29yZGVycy81NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDA/ZXhwYW5kPWl0ZW1zIEhUVFAvMS4xDQpIb3N0OiBzaG9wLmV4YW1wbGUuY29tDQoNCg==]]></request>
+    <status>200</status>
+  </item>
+  <item>
+    <url><![CDATA[https://shop.example.com:8443/shop/cart]]></url>
+    <host ip="192.0.2.1">shop.example.com</host>
+    <port>8443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[POST]]></method>
+    <path><![CDATA[/shop/cart]]></path>
+    <request base64="true"><![CDATA[UE9TVCAvc2hvcC9jYXJ0IEhUVFAvMS4xDQpIb3N0OiBzaG9wLmV4YW1wbGUuY29tDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL3gtd3d3LWZvcm0tdXJsZW5jb2RlZA0KDQpza3U9MSZxdHk9Mg==]]></request>
+    <status>200</status>
+  </item>
+</items>

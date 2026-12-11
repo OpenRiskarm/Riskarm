@@ -1,0 +1,636 @@
+@import "tailwindcss";
+
+/* 既定のダークテーマ。白黒ベースの配色 */
+@theme static {
+  --color-surface: #1a1a1a;
+  --color-surface-raised: #2a2a2a;
+  /* 面より一段暗くし、削除済みの列や値の無いセルを周りと見分けられるようにする */
+  --color-surface-sunken: #121212;
+  --color-surface-strong: #333333;
+  --color-surface-hover: #4d4d4d;
+  /* ボタンを押している間の背景。ホバーより一段濃くする */
+  --color-surface-active: #5c5c5c;
+  /* primary のボタンを押している間の背景。primary はホバーで surface-active になるので、さらに一段濃くする（text-primary と 4.5:1） */
+  --color-surface-pressed: #636363;
+  /* 行やナビのホバーの背景。半透明にし、パネルとモーダル（surface-raised）の上でも下地より明るくする */
+  --color-row-hover: rgb(255 255 255 / 0.07);
+  /* 選択中の行・ナビの背景 */
+  --color-selected: #33322b;
+  --color-border: #444444;
+  --color-border-strong: #777777;
+  /* 入力欄の境界は、部品を見分けるため 3:1 以上にする */
+  --color-border-input: #858585;
+  --color-overlay: #000000;
+  /* 表の右に隠れた列を示す影。暗い面の上でも影に見えるよう、ライトより濃い黒にする */
+  --color-scroll-shadow: rgb(0 0 0 / 0.5);
+
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #b0b0b0;
+  --color-text-muted: #808080;
+
+  /* 選択中の帯、オンのスイッチ、チェック済みのチェックボックスとラジオ、条件の入った検索欄の枠に使う */
+  --color-accent: #cac292;
+  --color-accent-strong: #cac292;
+  --color-link: #cac292;
+  --color-link-hover: #e0d8b0;
+  --color-focus: #cac292;
+  /* accent / accent-strong の塗りの上に置く文字 */
+  --color-on-accent: #1a1a1a;
+  /* ダイアログの上端の帯など、文字を置かない装飾の黄 */
+  --color-accent-band: #f2c230;
+
+  --color-success: #4caf50;
+  --color-success-text: #81c784;
+  --color-warning: #ffc107;
+  --color-warning-text: #ffd54f;
+  --color-danger: #f44336;
+  /* ホバー中のメニュー項目（surface-hover）の上でも 4.5:1 にする */
+  --color-danger-text: #f7aaaa;
+  /* 注意とエラーの枠の背景。状態の色を薄く重ね、ページとパネルのどちらの面の上でも周りと分ける */
+  --color-warning-surface: rgb(255 193 7 / 0.08);
+  --color-danger-surface: rgb(244 67 54 / 0.1);
+  --color-info: #2196f3;
+  --color-info-text: #64b5f6;
+
+  --color-code-text: #e0d8b0;
+  --color-code-block-surface: #f8f8f8;
+  --color-code-block-text: #1a1a1a;
+
+  /*
+   * 危険度の色。報告書の紙面でも使うのでテーマでは変えない。
+   * 緊急は高（橙）と見分けられるよう紅にする。黒い文字（リスク評価の選んだセル）で 4.5:1、
+   * 白い大きな太字（報告書）で 3:1、危険度の点としてどちらのテーマの面（surface〜selected、row-hover）の上でも 3:1 にする
+   */
+  --color-risk-critical: #f2357a;
+  --color-risk-high: #f6653d;
+  --color-risk-medium: #f6af3d;
+  --color-risk-low: #32d583;
+  --color-risk-other: #36bffa;
+
+  --color-risk-critical-text: #ff7aa2;
+  --color-risk-high-text: #ff8a65;
+  --color-risk-medium-text: #f6af3d;
+  --color-risk-low-text: #32d583;
+  --color-risk-other-text: #36bffa;
+
+  /*
+   * Finding・テンプレートの編集画面の危険度の読み取り表示。どちらのテーマでも暗い面にし、
+   * 値は危険度の色（risk-*）の大きな文字で書く。muted は文字を置かない目盛りと点に使う
+   */
+  --color-readout-surface: #0d0d0d;
+  --color-readout-text: #b0b0b0;
+  --color-readout-muted: #3d3d3d;
+  /* ダークでは読み取り表示の面が周りの面と近いので枠で区切る。ライトでは面の色にして枠を見せない */
+  --color-readout-border: var(--color-border-strong);
+
+  /* 報告書の紙面はアプリのテーマによらず同じ配色・書体で描画する。 */
+  --color-report-ink: #2b2b2b;
+  --color-report-paper: #fff;
+  --color-report-title: #2b2b2b;
+  --color-report-panel: #f5f5f5;
+  --color-report-border: #929292;
+  --color-report-code-border: #bdbdbd;
+  --color-report-code-surface: #f5f5f5;
+  --font-report: "RiskArm Report", sans-serif;
+  --font-report-mono: "RiskArm Mono", "RiskArm Report", monospace;
+
+  /*
+   * アプリの書体は OS の日本語書体にする（Web フォントを読み込まない）。
+   * Linux で中国語の字形にならないよう、Noto の日本語の書体を system-ui より前に置く
+   */
+  --font-sans:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
+    "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /*
+   * 角丸と影は使う段階だけを持つ。無い段階のクラスは効かない。
+   * 角丸はボタン・入力欄・SegmentedControl の外枠・kbd などの小さな部品だけ 2px（rounded-sm）にする。
+   * 表・パネル・メニュー・ポップオーバー・ダイアログ・トースト・タブには付けない。
+   * rounded-full は Switch・色の点・アバター・スピナー・スケルトンだけに使う
+   */
+  --radius-*: initial;
+  --radius-sm: 0.125rem;
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+/*
+ * 状態色は基本色の別名にする。inline にしないと :root で値が確定し、
+ * [data-theme="light"] の上書きが別名へ伝わらない。
+ */
+@theme inline {
+  --color-status-not-started: var(--color-text-muted);
+  --color-status-not-started-text: var(--color-text-secondary);
+  --color-status-wip: var(--color-info);
+  --color-status-wip-text: var(--color-info-text);
+  --color-status-completed: var(--color-success);
+  --color-status-completed-text: var(--color-success-text);
+  /* ライトの accent は白地で 4.5:1 に届かないので、点も文字と同じ accent-strong にする（ダークでは同じ色） */
+  --color-status-reviewed: var(--color-accent-strong);
+  --color-status-reviewed-text: var(--color-accent-strong);
+
+  --color-progress-not-started: var(--color-text-muted);
+  --color-progress-not-started-text: var(--color-text-secondary);
+  --color-progress-in-progress: var(--color-info);
+  --color-progress-in-progress-text: var(--color-info-text);
+  --color-progress-done: var(--color-success);
+  --color-progress-done-text: var(--color-success-text);
+  --color-progress-blocked: var(--color-warning);
+  --color-progress-blocked-text: var(--color-warning-text);
+  --color-progress-skipped: var(--color-border-strong);
+  --color-progress-skipped-text: var(--color-text-secondary);
+
+  --color-result-unjudged: var(--color-text-muted);
+  --color-result-unjudged-text: var(--color-text-secondary);
+  --color-result-pass: var(--color-success);
+  --color-result-pass-text: var(--color-success-text);
+  --color-result-suspicious: var(--color-warning);
+  --color-result-suspicious-text: var(--color-warning-text);
+  --color-result-vulnerable: var(--color-danger);
+  --color-result-vulnerable-text: var(--color-danger-text);
+
+  --color-severity-critical: var(--color-risk-critical);
+  --color-severity-critical-text: var(--color-risk-critical-text);
+  --color-severity-high: var(--color-risk-high);
+  --color-severity-high-text: var(--color-risk-high-text);
+  --color-severity-medium: var(--color-risk-medium);
+  --color-severity-medium-text: var(--color-risk-medium-text);
+  --color-severity-low: var(--color-risk-low);
+  --color-severity-low-text: var(--color-risk-low-text);
+  --color-severity-other: var(--color-risk-other);
+  --color-severity-other-text: var(--color-risk-other-text);
+
+  --color-feasibility-high: var(--color-risk-high);
+  --color-feasibility-high-text: var(--color-risk-high-text);
+  --color-feasibility-medium: var(--color-risk-medium);
+  --color-feasibility-medium-text: var(--color-risk-medium-text);
+  --color-feasibility-low: var(--color-risk-low);
+  --color-feasibility-low-text: var(--color-risk-low-text);
+  --color-feasibility-none: var(--color-risk-other);
+  --color-feasibility-none-text: var(--color-risk-other-text);
+
+  /* 更新履歴の差分の背景。行は薄く、変わった文字は濃く重ねる。文字の色は変えない */
+  --color-diff-deleted: color-mix(in oklab, var(--color-danger) 12%, transparent);
+  --color-diff-deleted-strong: color-mix(in oklab, var(--color-danger) 32%, transparent);
+  --color-diff-inserted: color-mix(in oklab, var(--color-success) 12%, transparent);
+  --color-diff-inserted-strong: color-mix(in oklab, var(--color-success) 32%, transparent);
+}
+
+/* [data-theme="light"] と詳細度が同じなので、上書きされるようこちらを先に書く */
+:root {
+  color-scheme: dark;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-surface: #fafaf9;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f1f1ee;
+  --color-surface-strong: #e7e6e0;
+  --color-surface-hover: #dddcd5;
+  --color-surface-active: #cfcec6;
+  --color-surface-pressed: #c2c1b8;
+  --color-row-hover: rgb(0 0 0 / 0.04);
+  --color-selected: #e9e8e2;
+  --color-border: #d4d3cc;
+  --color-border-strong: #8a8980;
+  --color-border-input: #7d7c74;
+  --color-scroll-shadow: rgb(0 0 0 / 0.12);
+
+  --color-text-primary: #1f1f1d;
+  --color-text-secondary: #55554f;
+  --color-text-muted: #8a8980;
+
+  /* #8b8460 は白地で 4.5:1 に届かないので装飾だけに使い、文字は選択中の背景の上でも 4.5:1 になる #686247 にする */
+  --color-accent: #8b8460;
+  --color-accent-strong: #686247;
+  /* #736d4f は選択中の背景（#e9e8e2）の上で、#686247 は surface-strong に重ねた警告の面の上で 4.5:1 に届かないので、それより暗くする */
+  --color-link: #645e44;
+  --color-link-hover: #57523b;
+  --color-focus: #736d4f;
+  --color-on-accent: #ffffff;
+  --color-accent-band: #e8b100;
+
+  --color-success: #2e7d32;
+  /* success より少し暗くし、選択中の背景の上でも 4.5:1 にする */
+  --color-success-text: #276e2b;
+  --color-warning: #a35200;
+  --color-warning-text: #8a4500;
+  --color-danger: #c62828;
+  --color-danger-text: #b3261e;
+  --color-warning-surface: rgb(163 82 0 / 0.07);
+  --color-danger-surface: rgb(198 40 40 / 0.06);
+  --color-info: #1565c0;
+  --color-info-text: #0f5fb0;
+
+  --color-code-text: #686247;
+
+  --color-risk-critical-text: #a3134f;
+  --color-risk-high-text: #b33a12;
+  --color-risk-medium-text: #8a5a00;
+  --color-risk-low-text: #126b44;
+  --color-risk-other-text: #0b6a94;
+
+  --color-readout-surface: #1f1f1d;
+  --color-readout-text: #c9c8c0;
+  --color-readout-muted: #4a4a45;
+  --color-readout-border: var(--color-readout-surface);
+}
+
+/* Tailwind の duration-* と同じく --tw-duration も設定し、transition-* の並び順に左右されないようにする */
+@utility duration-fast {
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-normal {
+  --tw-duration: var(--duration-normal);
+  transition-duration: var(--duration-normal);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
+/* 読み込み中の矩形。光の帯が左から右へ流れ、動きを減らす設定では止まる */
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@utility skeleton-shimmer {
+  background-color: var(--color-surface-strong);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-strong) 0%,
+    var(--color-surface-hover) 50%,
+    var(--color-surface-strong) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* 再取得中の細い帯。動きを減らす設定では止めて全幅の帯にする */
+@keyframes progress-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@utility progress-indeterminate {
+  width: 40%;
+  background-color: var(--color-accent);
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* フォームの下端に貼り付く保存の行（FormFooter）の高さだけ、フォーカスした欄の下に余白を取り、行に隠れないようにする */
+html:has([data-form-footer]) {
+  scroll-padding-bottom: 4.5rem;
+}
+
+/*
+ * 表の右端に固定する列（行末の「…」メニュー）。横にスクロールしても常に見えるよう、行と同じ背景を自分で塗る。
+ * 行のホバー（半透明）と選択中の背景は tr に付くので、同じ条件で重ねる。
+ * 幅は「…」のボタン（32px）と左右の余白で決め、スクロール容器の影と scroll-padding の位置に合わせる
+ */
+@utility sticky-end-cell {
+  position: sticky;
+  right: 0;
+  width: var(--sticky-end-width);
+  min-width: var(--sticky-end-width);
+  background-color: var(--color-surface);
+
+  thead & {
+    background-color: var(--color-surface-raised);
+  }
+
+  /* :where で詳細度を上げず、選択中と強調の規則を後に書いて優先させる */
+  tbody tr:is(:hover, :has(:focus-visible)):not(:where([data-inactive])) > & {
+    background-image: linear-gradient(var(--color-row-hover), var(--color-row-hover));
+  }
+
+  tbody tr:is([aria-selected="true"], [aria-current="true"]) > & {
+    background-color: var(--color-selected);
+    background-image: none;
+  }
+
+  /* 行の bg-success/15 と同じ色を、下地の面に重ねて塗る */
+  tbody tr[data-highlight] > & {
+    --row-highlight: color-mix(in oklab, var(--color-success) 15%, transparent);
+    background-color: var(--color-surface);
+    background-image: linear-gradient(var(--row-highlight), var(--row-highlight));
+  }
+}
+
+/*
+ * 右端に固定した列がある表では、フォーカスした欄がその列の下に隠れないよう列の幅だけ余白を取る。
+ * 影（table-end-shadow）はこの列の左端に置き、列との境目に線を引く
+ */
+[data-table-scroll]:has(.sticky-end-cell) {
+  --sticky-end-width: 3.5rem;
+  --sticky-end-line: 1px;
+  scroll-padding-right: var(--sticky-end-width);
+}
+
+/*
+ * 表の右に隠れた列があるときに、見えている範囲の右端（固定した列があればその左端）に付ける影。
+ * Table が表と重ねて置き、横のスクロールに合わせて右端までスクロールすると消す。
+ * 横にスクロールできない表ではタイムラインが無効になり、影を出さない
+ */
+@utility table-end-shadow {
+  position: sticky;
+  right: var(--sticky-end-width, 0px);
+  z-index: 10;
+  justify-self: end;
+  width: 0.5rem;
+  pointer-events: none;
+  border-right: var(--sticky-end-line, 0) solid var(--color-border);
+  background: linear-gradient(to left, var(--color-scroll-shadow), transparent);
+  opacity: 0;
+  animation: table-end-shadow linear both;
+  animation-timeline: scroll(nearest x);
+
+  /* スクロールのタイムラインに対応しないブラウザでは、固定した列との境目の線だけを常に出す */
+  @supports not (animation-timeline: scroll()) {
+    animation: none;
+    opacity: 1;
+    background: none;
+  }
+}
+
+@keyframes table-end-shadow {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * 一覧の画面（表やマトリクスに data-fill-screen を付けた画面）は、ページ全体をスクロールさせず、表の中だけをスクロールさせる。
+ * 縦の flex の main（layout.tsx）を画面の高さにし、main から表までの要素（fillColumnClass）で、見出しなどの下の残りの高さを表に渡す。
+ * 表が短いときは表の高さのままにし、表の下の操作の行を表のすぐ下に置く
+ */
+main:has([data-fill-screen]) {
+  height: 100dvh;
+  --table-max-height: none;
+}
+
+/*
+ * 画面に収めない場所（インポートのプレビューや、ダイアログの中）の表とマトリクスのスクロール容器。
+ * 見出しとページ送りが画面内に収まる高さにし、低い画面でも数行は見せる。
+ * 画面に収める一覧では、上の flex で残りの高さを渡すので上限を外す（--table-max-height）
+ */
+@utility max-h-table {
+  max-height: var(--table-max-height, max(calc(100dvh - 16rem), 20rem));
+}
+
+/*
+ * 狭い列の見出しの日本語を、文節の区切りで折り返す（lang="ja" のときに効く）。
+ * 1 つの文節が列の幅に入らなければ、その中で折り返す
+ */
+@utility break-phrase {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}
+
+/* 値を持たない領域（削除済みのロールの列など）の斜線。背景色の上に重ねる */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-border) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+/*
+ * Finding・テンプレートの編集画面の意匠。
+ * corner-ticks はマトリクスや区画の容器の四隅の細い目盛り（色は --tick-color、既定は border-strong）、
+ * dot-grid は読み取り表示の面の点の格子。どちらも背景の画像なので background-color と重ねられる
+ */
+@utility corner-ticks {
+  --tick: var(--tick-color, var(--color-border-strong));
+  --tick-len: 0.375rem;
+  background-image:
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+    linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick));
+  background-repeat: no-repeat;
+  background-size:
+    var(--tick-len) 1px,
+    1px var(--tick-len),
+    var(--tick-len) 1px,
+    1px var(--tick-len),
+    var(--tick-len) 1px,
+    1px var(--tick-len),
+    var(--tick-len) 1px,
+    1px var(--tick-len);
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-readout-muted) 60%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 0.5rem 0.5rem;
+}
+
+/* リスク評価の軸ラベルなど、日本語を縦書きにする */
+@utility vertical-label {
+  writing-mode: vertical-rl;
+}
+
+/*
+ * 選択中を示す 2px の帯。selection-bar-start は左端（縦の並び）、selection-bar-bottom は下端（横の並び）に置き、
+ * selection-bar-on で表示する。ホバーでは半分の濃さで出る。
+ * 例: class="selection-bar-start aria-[current=page]:selection-bar-on"
+ * 濃さは ::before に持たせ、ホバーと選択中のどちらのクラスが後に出力されても選択中を優先する。
+ */
+@utility selection-bar-start {
+  position: relative;
+
+  &::before {
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2px;
+  }
+}
+
+@utility selection-bar-bottom {
+  position: relative;
+
+  &::before {
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+  }
+}
+
+/* 帯の色と濃さは start と bottom で共通 */
+@layer utilities {
+  :where(.selection-bar-start, .selection-bar-bottom)::before {
+    content: "";
+    position: absolute;
+    background-color: var(--color-accent-strong);
+    opacity: max(var(--selection-bar-on, 0), var(--selection-bar-hover, 0));
+    pointer-events: none;
+  }
+
+  :where(.selection-bar-start, .selection-bar-bottom):hover:not(
+    :disabled,
+    [aria-disabled="true"],
+    /* フォームの節など、押せない要素の帯は focus-within だけで出す */
+    [data-no-hover-bar],
+    /* 開けない行の先頭のセル */
+    [data-inactive] > *
+  )::before,
+  /* 表の行の帯は先頭のセルに描くので、行のホバーで出す。開けない行には出さない */
+  :where(tr:hover:not([data-inactive]) > .selection-bar-start)::before {
+    --selection-bar-hover: 0.5;
+  }
+}
+
+@utility selection-bar-on {
+  &::before {
+    --selection-bar-on: 1;
+  }
+}
+
+/*
+ * 順序のある段階（進捗の段階、リスク評価のマトリクス）で今の位置を示す 1 つのマーカー。位置が変わると新しい位置まで動き、値が動いた向きと幅を見せる。
+ * 今の位置の要素に marker-anchor、マーカーに anchored-marker を付け、マーカーの容器を relative にする。
+ * マーカーは容器（containing block）の中の marker-anchor だけを参照するので、同じ画面に複数あっても混ざらない。
+ * anchor positioning に対応しないブラウザではマーカーを出さないので、各要素に no-anchor: で今までの見た目を付ける
+ */
+@utility marker-anchor {
+  anchor-name: --marker;
+}
+
+@utility anchored-marker {
+  position: absolute;
+  position-anchor: --marker;
+  top: anchor(top);
+  left: anchor(left);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: top, left, width, height;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @supports not (anchor-name: --a) {
+    display: none;
+  }
+}
+
+/* 横のサイドパネル（SidePanel は body の直下に描く）を開いている間 */
+@custom-variant with-side-panel (body:has(> [data-side-panel]) &);
+/* 既定がダークなので、ライトの範囲外をダークとみなす */
+@custom-variant dark (&:not(:where([data-theme="light"], [data-theme="light"] *)));
+/* anchor positioning に対応しないブラウザ（マーカーを出さず、各要素に今までの見た目を付ける） */
+@custom-variant no-anchor (@supports not (anchor-name: --a));
+
+@layer base {
+  /*
+   * アプリの表（TableHeaderCell）の見出しは既定で行頭にそろえる。列ごとの text-center などで変えられるよう base に置く。
+   * Markdown の表の align 属性や報告書の見出しの揃えを変えないよう、属性で対象を限る
+   */
+  th[data-header-cell] {
+    text-align: start;
+  }
+
+  /*
+   * fieldset はブラウザの既定で中身の最小幅（min-content）より狭くならない。
+   * 長い選択肢を省略表示する選択欄を入れると親の幅をはみ出すので、他の要素と同じく縮められるようにする
+   */
+  fieldset {
+    min-inline-size: 0;
+  }
+
+  /* 画面の下端に浮く一覧の操作の行（ListActionBar）の後ろに、フォーカスした要素が隠れないようにする */
+  html {
+    scroll-padding-bottom: calc(var(--list-action-bar-height, 0px) + --spacing(2));
+  }
+}
+
+body {
+  @apply bg-surface text-text-primary antialiased;
+}
+
+/*
+ * サイドパネルを開いている間は、右上の通知をパネルの幅（w-xl）だけ左へずらし、
+ * パネルの見出しの閉じるボタンや前後のボタンに重ねない。モーダルの中へ移した通知はずらさない（sonner は一覧を section で包むので、body の直下の置き場所の子孫を指す）。sonner の CSS より優先するよう layer の外に置く
+ */
+body:has(> [data-side-panel]) > [data-toast-host] [data-sonner-toaster][data-x-position="right"] {
+  right: calc(var(--container-xl) + var(--offset-right));
+}
+
+/*
+ * 通知の出入りと並び直しの時間を duration-slow（sonner の既定は 400ms）にする。transition の一括指定は書かず、時間だけを上書きする。
+ * 消える動きは、sonner が要素を外すまでの 200ms（TIME_BEFORE_UNMOUNT、変えられない）に合わせて duration-normal にする。
+ * sonner の CSS より優先するよう layer の外に置き、詳細度を sonner の対応するセレクタより高くする
+ */
+[data-toast-host] [data-sonner-toast] {
+  /* sonner の transition-property（transform, opacity, height, box-shadow）の順 */
+  transition-duration:
+    var(--duration-slow), var(--duration-slow), var(--duration-slow), var(--duration-normal);
+}
+
+[data-toast-host] [data-sonner-toast] > * {
+  transition-duration: var(--duration-slow);
+}
+
+[data-toast-host]
+  [data-sonner-toaster][data-sonner-theme]
+  [data-sonner-toast][data-removed="true"][data-swipe-out="false"] {
+  transition-duration: var(--duration-normal);
+}
+
+/*
+ * コードブロックはどちらのテーマでも明るい背景（code-block-surface、報告書は report-code-surface）なので、
+ * highlight.js の a11y-light の配色のうち 4.5:1 に届かない題名・節の色を、テーマで変えない値で上書きする。
+ * highlight.js の CSS も layer の外にあるので、.hljs を前に付けて詳細度で優先させる
+ */
+.hljs .hljs-title,
+.hljs .hljs-section {
+  color: #00698f;
+}

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Riskarm - 脆弱性診断管理ツール</title>
+    <script>
+      // 描画前にテーマを決めて、ダークからライトへのちらつきを防ぐ（キーは src/shared/hooks/use-theme.ts と共通）
+      {
+        const saved = localStorage.getItem("riskarm:theme");
+        const prefersLight = matchMedia("(prefers-color-scheme: light)").matches;
+        document.documentElement.dataset.theme =
+          saved === "light" || saved === "dark" ? saved : prefersLight ? "light" : "dark";
+      }
+    </script>
+  </head>
+  <body class="min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

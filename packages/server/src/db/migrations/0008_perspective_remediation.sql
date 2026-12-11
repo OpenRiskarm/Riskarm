@@ -1,0 +1,1 @@
+ALTER TABLE `perspectives` ADD `remediation` text DEFAULT '' NOT NULL;

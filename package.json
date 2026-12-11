@@ -1,0 +1,35 @@
+{
+  "name": "riskarm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "dev": "concurrently -k -p \"[{name}]\" -n \"CLIENT,WORKER\" -c \"cyan,magenta\" \"pnpm --filter @riskarm/client dev\" \"pnpm --filter @riskarm/server dev\"",
+    "dev:remote": "concurrently -k -p \"[{name}]\" -n \"CLIENT,WORKER\" -c \"cyan,magenta\" \"pnpm --filter @riskarm/client dev\" \"pnpm --filter @riskarm/server dev:remote\"",
+    "build": "pnpm --filter @riskarm/client build",
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "biome check .",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "check:env": "pnpm --filter @riskarm/server check:env",
+    "test:e2e": "pnpm check:env && pnpm build && pnpm --filter @riskarm/server e2e:prepare && playwright test",
+    "test:e2e:ci": "pnpm --filter @riskarm/server e2e:prepare && playwright test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.1",
+    "@vitest/coverage-v8": "^5.0.1",
+    "concurrently": "^10.0.5",
+    "jsdom": "^30.1.0",
+    "pdfjs-dist": "^6.4.299",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1",
+    "wrangler": "^4.135.0"
+  }
+}
